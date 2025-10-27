@@ -10,12 +10,19 @@ import type { TelegramMessage, TelegramConfig } from '../bot.js';
 import { createLogger, type Logger } from '../../../utils/logger.js';
 import { TelegramCommands } from './commands.js';
 import { WorkspaceCommands } from './workspace-commands.js';
+import { CreationCommands } from './creation-commands.js';
+import { EnhancedWorkspaceCommands } from './enhanced-workspace-commands.js';
+import { PersonaCommands } from './persona-commands.js';
 import { WorkspaceManager } from '../../../core/workspace-manager.js';
+import { PersonaManager } from '../../../core/persona-manager.js';
 
 export class TelegramCommandHandler {
   private logger: Logger;
   private commands: TelegramCommands;
   private workspaceCommands: WorkspaceCommands;
+  private creationCommands: CreationCommands;
+  private enhancedWorkspaceCommands: EnhancedWorkspaceCommands;
+  private personaCommands: PersonaCommands;
 
   constructor(
     private bot: TelegramBot,
@@ -25,6 +32,9 @@ export class TelegramCommandHandler {
     this.logger = createLogger('telegram-commands');
     this.commands = new TelegramCommands(this.bot, this.config);
     this.workspaceCommands = new WorkspaceCommands(this.bot, this.config, workspaceManager);
+    this.creationCommands = new CreationCommands(this.bot, workspaceManager, this.config);
+    this.enhancedWorkspaceCommands = new EnhancedWorkspaceCommands(this.bot, workspaceManager, this.config);
+    this.personaCommands = new PersonaCommands(this.bot, new PersonaManager());
   }
 
   /**
@@ -71,7 +81,7 @@ export class TelegramCommandHandler {
     try {
       switch (cmd) {
         case '/start':
-          await this.commands.start(msg);
+          await this.enhancedWorkspaceCommands.showWelcomeWithWorkspaceContext(msg);
           break;
 
         case '/help':
@@ -98,9 +108,90 @@ export class TelegramCommandHandler {
           await this.commands.config(msg, args);
           break;
 
-        case '/workspace':
-        case '/ws':
-          await this.workspaceCommands.workspace(msg, args);
+        case '/workspaces':
+        await this.enhancedWorkspaceCommands.showWorkspaceOverview(msg, args);
+        break;
+
+      case '/workspace':
+        // Handle subcommands
+        if (args.length > 0) {
+          switch (args[0]) {
+            case 'use':
+              await this.enhancedWorkspaceCommands.useWorkspace(msg, args.slice(1));
+              break;
+            case 'status':
+              await this.enhancedWorkspaceCommands.showWorkspaceStatus(msg);
+              break;
+            case 'delete':
+              await this.enhancedWorkspaceCommands.deleteWorkspaceWithContext(msg, args.slice(1));
+              break;
+            default:
+              await this.workspaceCommands.workspace(msg, args);
+          }
+        } else {
+          await this.enhancedWorkspaceCommands.showWorkspaceOverview(msg, args);
+        }
+        break;
+
+      case '/ws':
+        // Handle subcommands
+        if (args.length > 0) {
+          switch (args[0]) {
+            case 'use':
+              await this.enhancedWorkspaceCommands.useWorkspace(msg, args.slice(1));
+              break;
+            case 'status':
+              await this.enhancedWorkspaceCommands.showWorkspaceStatus(msg);
+              break;
+            case 'delete':
+              await this.enhancedWorkspaceCommands.deleteWorkspaceWithContext(msg, args.slice(1));
+              break;
+            default:
+              await this.workspaceCommands.workspace(msg, args);
+          }
+        } else {
+          await this.enhancedWorkspaceCommands.showWorkspaceOverview(msg, args);
+        }
+        break;
+
+      case '/create':
+        await this.creationCommands.createProject(msg, args);
+        break;
+
+        case '/specify':
+          await this.creationCommands.specifyProject(msg, args);
+          break;
+
+        case '/choose-llm':
+          await this.creationCommands.chooseLLM(msg, args);
+          break;
+
+        case '/enhance':
+          await this.creationCommands.enhanceProject(msg, args);
+          break;
+
+        case '/personas':
+          await this.personaCommands.listPersonas(msg);
+          break;
+
+        case '/persona':
+          if (args.length > 0 && args[0] === 'use') {
+            await this.personaCommands.usePersona(msg, args.slice(1));
+          } else {
+            await this.personaCommands.usePersona(msg, args);
+          }
+          break;
+
+        case '/teams':
+          await this.personaCommands.listTeams(msg);
+          break;
+
+        case '/team':
+          if (args.length > 0 && args[0] === 'use') {
+            await this.personaCommands.useTeam(msg, args.slice(1));
+          } else {
+            await this.personaCommands.useTeam(msg, args);
+          }
           break;
 
         default:

@@ -26,9 +26,12 @@ import { handleTriggerLogic } from '../behaviors/trigger/controller.js';
 import { executeStep } from './step.js';
 import { executeTriggerAgent } from './trigger.js';
 import { shouldExecuteFallback, executeFallbackStep } from './fallback.js';
+import { workflowEvents } from '../../infra/web/workflow-events.js';
 
 export async function runWorkflow(options: RunWorkflowOptions = {}): Promise<void> {
   const cwd = options.cwd ? path.resolve(options.cwd) : process.cwd();
+
+  try {
 
   // Load template from .codemachine/template.json or use provided path
   const cmRoot = path.join(cwd, '.codemachine');
@@ -37,6 +40,10 @@ export async function runWorkflow(options: RunWorkflowOptions = {}): Promise<voi
   const { template } = await loadTemplateWithPath(cwd, templatePath);
 
   console.log(`Using workflow template: ${template.name}`);
+
+  // Initialize workflow events
+  const moduleSteps = template.steps.filter(step => step.type === 'module');
+  workflowEvents.initializeWorkflow(template.name, templatePath, moduleSteps.length);
 
   // Sync agent configurations before running the workflow
   const workflowAgents = Array.from(
@@ -186,6 +193,26 @@ export async function runWorkflow(options: RunWorkflowOptions = {}): Promise<voi
     // Mutate current step to carry the chosen engine forward
     step.engine = engineType;
 
+    // Resolve model and reasoning effort for display
+    const engineModule = registry.get(engineType);
+    const model = step.model ?? engineModule?.metadata.defaultModel ?? undefined;
+    const reasoning = step.modelReasoningEffort ?? engineModule?.metadata.defaultModelReasoningEffort;
+
+    // Update workflow event step information
+    const stepIndex = moduleSteps.findIndex(s => s.agentId === step.agentId);
+    if (stepIndex >= 0) {
+      const stepModel = model || undefined;
+      workflowEvents.updateStep(stepIndex, {
+        id: `step-${stepIndex}`,
+        name: step.agentName || `Step ${stepIndex + 1}`,
+        agentId: step.agentId,
+        agentName: step.agentName || step.agentId,
+        engine: engineType,
+        model: stepModel,
+      });
+      workflowEvents.startStep(stepIndex);
+    }
+
     // Check if fallback should be executed before the original step
     if (shouldExecuteFallback(step, index, notCompletedSteps)) {
       console.log(formatAgentLog(step.agentId, `Detected incomplete step. Running fallback agent first.`));
@@ -203,11 +230,6 @@ export async function runWorkflow(options: RunWorkflowOptions = {}): Promise<voi
       }
     }
 
-    // Resolve model and reasoning effort for display
-    const engineModule = registry.get(engineType);
-    const model = step.model ?? engineModule?.metadata.defaultModel;
-    const reasoning = step.modelReasoningEffort ?? engineModule?.metadata.defaultModelReasoningEffort;
-
     const spinnerState = startSpinner(step.agentName, engineType, workflowStartTime, model, reasoning);
     const { stdoutLogger, stderrLogger } = createSpinnerLoggers(
       baseStdoutLogger,
@@ -216,8 +238,16 @@ export async function runWorkflow(options: RunWorkflowOptions = {}): Promise<voi
     );
 
     try {
+      // Create a logger that also emits to web events
+      const webLogger = (chunk: string) => {
+        stdoutLogger(chunk);
+        if (stepIndex >= 0) {
+          workflowEvents.addStepOutput(stepIndex, chunk);
+        }
+      };
+
       const output = await executeStep(step, cwd, {
-        logger: stdoutLogger,
+        logger: webLogger,
         stderrLogger,
       });
 
@@ -266,6 +296,11 @@ export async function runWorkflow(options: RunWorkflowOptions = {}): Promise<voi
 
       console.log(formatAgentLog(step.agentId, `${step.agentName} has completed their work.`));
       console.log('\n' + '═'.repeat(80) + '\n');
+
+      // Emit step completion event
+      if (stepIndex >= 0) {
+        workflowEvents.completeStep(stepIndex);
+      }
     } catch (error) {
       stopSpinner(spinnerState);
       console.error(
@@ -274,7 +309,21 @@ export async function runWorkflow(options: RunWorkflowOptions = {}): Promise<voi
           `${step.agentName} failed: ${error instanceof Error ? error.message : String(error)}`,
         ),
       );
+
+      // Emit step failure event
+      if (stepIndex >= 0) {
+        workflowEvents.failStep(stepIndex, error instanceof Error ? error.message : String(error));
+      }
+
       throw error;
     }
+  }
+
+  // Emit workflow completion event
+  workflowEvents.completeWorkflow();
+  } catch (error) {
+    // Emit workflow failure event
+    workflowEvents.failWorkflow(error instanceof Error ? error.message : String(error));
+    throw error;
   }
 }

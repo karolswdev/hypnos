@@ -94,36 +94,58 @@ This roadmap outlines the development path from our current foundation (designs,
 
 ---
 
-## 🔧 Phase 2 - Workflow Execution Engine (Week 2-3)
+## 🧠 Phase 2 - Intelligent Workspace Generation System (Week 2-3)
 
-**Goal**: Execute actual CodeMachine workflows via Telegram commands
+**Goal**: Transform vague user ideas into complete, functional projects using AI-powered workspace generation with multi-LLM support
 
 ### ✅ Tasks:
-- [ ] **CodeMachine Integration**
-  - [ ] Import and integrate existing workflow execution engine
-  - [ ] Implement working directory management
-  - [ ] Add process spawning and monitoring
-  - [ ] Capture stdout/stderr for real-time streaming
-  - [ ] Handle workflow timeouts and cleanup
+- [ ] **Multi-Provider LLM Integration**
+  - [ ] Claude API integration for high-quality reasoning
+  - [ ] Zlaude integration for specialized coding tasks
+  - [ ] OpenAI GPT-4/GPT-4o support for broad capabilities
+  - [ ] Local model support (Ollama, LM Studio) for privacy
+  - [ ] LLM provider selection and failover system
+  - [ ] Cost optimization and token usage tracking
 
-- [ ] **Telegram Workflow Commands**
-  - [ ] `/run <directory>` - Execute workflow in specified directory
-  - [ ] Directory validation and security checks
-  - [ ] Real-time progress updates via Telegram
-  - [ ] Workflow completion notifications
-  - [ ] Error reporting and debugging information
+- [ ] **Intelligent Specifications Generation**
+  - [ ] Natural language idea parsing and clarification
+  - [ ] Interactive requirement gathering via Telegram
+  - [ ] Technical specification generation from vague input
+  - [ ] Architecture design recommendations
+  - [ ] Technology stack selection based on requirements
+  - [ ] Project scoping and complexity assessment
 
-- [ ] **Workflow State Management**
-  - [ ] Track running workflows in memory
-  - [ ] Unique workflow ID generation
-  - [ ] Progress tracking and status updates
-  - [ ] Concurrent workflow execution limits
+- [ ] **Workspace Template Engine**
+  - [ ] Dynamic template selection based on project type
+  - [ ] IDE/editor configuration (VS Code, Cursor, etc.)
+  - [ ] Development environment setup scripts
+  - [ ] Git repository initialization with proper structure
+  - [ ] Docker/containerization setup when appropriate
+  - [ ] CI/CD pipeline configuration based on stack
+
+- [ ] **Advanced Telegram Commands**
+  - [ ] `/create "vague idea"` - Create project from concept
+  - [ ] `/specify <project>` - Interactive requirement gathering
+  - [ ] `/choose-llm <provider>` - Select AI provider
+  - [ ] `/configure <project>` - Project configuration options
+  - [ ] `/generate <project>` - Generate complete workspace
+  - [ ] `/enhance <project> <feature>` - Add features to existing project
+
+- [ ] **Complete Workflow Execution**
+  - [ ] End-to-end project generation within secure workspaces
+  - [ ] Multi-agent coordination for complex projects
+  - [ ] Real-time progress tracking with detailed status updates
+  - [ ] Code quality validation and testing integration
+  - [ ] Documentation generation (README, API docs, etc.)
+  - [ ] Deployment configuration generation
 
 ### 🎯 Acceptance Criteria:
-- [ ] Can execute CodeMachine workflows via Telegram
-- [ ] Real-time progress updates sent to Telegram
-- [ ] Proper error handling and user feedback
-- [ ] Workflow execution limits and security controls
+- [ ] Can transform "build a todo app" into complete working project
+- [ ] Supports multiple LLM providers with intelligent selection
+- [ ] Generates production-ready project structures
+- [ ] Interactive requirement gathering via Telegram
+- [ ] Complete workspace isolation and security maintained
+- [ ] Real-time progress updates throughout generation process
 
 ---
 

@@ -1,6 +1,6 @@
 import { logTelemetry } from './logger.js';
 
-type EngineType = 'codex' | 'cursor' | 'claude';
+type EngineType = 'codex' | 'cursor' | 'claude' | 'zlaude';
 
 interface CapturedTelemetry {
   duration?: number;
@@ -52,8 +52,8 @@ export function createTelemetryCapture(
             };
           }
         }
-        // Cursor and Claude format: look for result type with full telemetry
-        else if (engine === 'cursor' || engine === 'claude') {
+        // Cursor, Claude and Zlaude format: look for result type with full telemetry
+        else if (engine === 'cursor' || engine === 'claude' || engine === 'zlaude') {
           if (json.type === 'result' && json.usage) {
             console.error('[TELEMETRY DEBUG] Captured telemetry:', {
               duration: json.duration_ms,

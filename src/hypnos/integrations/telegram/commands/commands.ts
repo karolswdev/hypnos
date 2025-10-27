@@ -59,7 +59,31 @@ ${isAdmin ? '\n🔐 As an admin, you have access to additional management comman
 /start - Show welcome message
 /help - Show this help message
 /status - Check daemon status
-/ping - Check bot response time`;
+/ping - Check bot response time
+
+📂 *Workspace Management:*
+/workspaces - Show complete workspace overview
+/workspace create <name> [desc] - Create new workspace
+/workspace list - List your workspaces
+/workspace info <name> - Show workspace details
+/workspace delete <name> - Delete workspace
+/workspace search <query> - Search workspaces
+/workspace stats - Show workspace statistics
+/workspace use <name> - Switch active workspace
+/workspace status - Show workspace context status
+/ws - Alias for /workspace commands
+
+🧠 *Intelligent Project Creation (Phase 2):*
+/create "idea description" - Create project from vague idea
+/specify <workspace> - Interactive requirement gathering
+/choose-llm [provider] - Select AI provider for generation
+/enhance <workspace> <feature> - Add features to existing project
+
+🎭 *Persona & Team Management:*
+/personas - Show all available personas
+/persona use <name> - Set active persona for projects
+/teams - Show all available teams
+/team use <name> - Set active team for projects`;
 
     const adminCommands = `\n\n👑 *Admin Commands:*
 /restart - Restart daemon
@@ -71,7 +95,18 @@ ${isAdmin ? '\n🔐 As an admin, you have access to additional management comman
       helpMessage += adminCommands;
     }
 
-    helpMessage += `\n\n💡 *Note:* More commands will be added as we implement workflow execution and scheduling.`;
+    helpMessage += `\n\n🔒 *Security:* All workspaces are isolated in ~/.hypnos/workspaces/ with path traversal protection and user-based access control.
+
+🎯 *Examples:*
+• /ws use my-projects - Switch to a workspace
+• /persona use sarah - Switch to UI/UX designer persona
+• /team use mobile - Switch to mobile development team
+• /create "a todo app with user authentication and dark mode"
+• /create "weather dashboard using React and TypeScript"
+• /enhance my-project "add user login system"
+• /choose-llm claude-sonnet
+
+🚀 *Phase 2 Features:* AI-powered workspace generation with multi-LLM and persona support!`;
 
     try {
       await this.bot.sendMessage(msg.chat.id, helpMessage, {
