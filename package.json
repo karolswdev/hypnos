@@ -21,7 +21,9 @@
     "typecheck": "tsc --noEmit",
     "prepare": "husky install",
     "validate": "node scripts/validate.mjs",
-    "release": "node scripts/publish.mjs --tag latest"
+    "release": "node scripts/publish.mjs --tag latest",
+    "hypnos:test": "tsx src/hypnos/test-telegram-bot.ts",
+    "hypnos:build": "tsup src/hypnos/test-telegram-bot.ts --format esm --out-dir dist"
   },
   "dependencies": {
     "chalk": "^5.3.0",
@@ -30,12 +32,15 @@
     "dotenv": "^16.4.5",
     "execa": "^8.0.1",
     "fs-extra": "^11.2.0",
+    "node-telegram-bot-api": "^0.66.0",
+    "open": "^10.1.0",
     "ora": "^7.0.1",
     "pino": "^9.0.0",
     "prompts": "^2.4.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "update-notifier": "^7.3.1",
+    "ws": "^8.18.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {
@@ -47,6 +52,7 @@
     "@types/react": "^18.2.73",
     "@types/react-dom": "^18.2.23",
     "@types/update-notifier": "^6.0.8",
+    "@types/ws": "^8.5.13",
     "@typescript-eslint/eslint-plugin": "^8.44.1",
     "@typescript-eslint/parser": "^8.44.1",
     "@vitest/coverage-v8": "^3.2.4",
@@ -56,6 +62,7 @@
     "eslint-plugin-import": "^2.29.1",
     "husky": "^9.0.7",
     "prettier": "^3.2.5",
+    "ts-node": "^10.9.2",
     "tsup": "^8.5.0",
     "tsx": "^4.7.2",
     "typescript": "^5.4.5",
